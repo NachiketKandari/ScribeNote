@@ -8,3 +8,4 @@ target/
 .env.local
 .DS_Store
 *.log
+apps/desktop/src-tauri/gen/
