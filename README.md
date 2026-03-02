@@ -62,23 +62,38 @@ A cross-platform voice-to-text note-taking desktop app built with Tauri v2. Capt
 - **Xcode Command Line Tools** (macOS) -- `xcode-select --install`
 - **Android SDK + NDK 27** (optional, for Android builds)
 
-## Quick Start
+## Setup
+
+### 1. Verify prerequisites
 
 ```bash
-# Clone the repository
+node --version   # need 20+
+pnpm --version   # need 9+
+rustc --version  # need stable
+# macOS only:
+xcode-select --install
+```
+
+### 2. Install dependencies
+
+```bash
 git clone https://github.com/<owner>/ScribeNote.git
 cd ScribeNote
-
-# Install dependencies
 pnpm install
+```
 
-# Set your Deepgram API key (stored in OS keychain on first launch)
-# Get a free key at https://console.deepgram.com
+### 3. Get a Deepgram API key
 
-# Start the development server
+Sign up at https://console.deepgram.com and create a free API key. You'll enter it in the app's Settings panel on first launch (it's stored securely in your OS keychain).
+
+### 4. Run in development
+
+```bash
 cd apps/desktop
 pnpm tauri dev
 ```
+
+This compiles the Rust backend, starts the Vite dev server on `localhost:1420`, and opens the ScribeNote window with hot-reload.
 
 ## Build
 
@@ -89,15 +104,45 @@ cd apps/desktop
 pnpm tauri build
 ```
 
-The DMG will be in `src-tauri/target/release/bundle/dmg/`.
+The `.dmg` is output to `src-tauri/target/release/bundle/dmg/`. Mount it and drag ScribeNote to Applications.
 
 ### Android (.apk)
+
+Requires Android SDK, NDK 27, and JDK 17.
 
 ```bash
 cd apps/desktop
 pnpm tauri android init
 pnpm tauri android build --apk
 ```
+
+## Running Checks
+
+```bash
+# TypeScript type-check (from project root)
+pnpm type-check
+
+# Lint (from project root)
+pnpm lint
+
+# Rust compilation check
+cd apps/desktop/src-tauri
+cargo check
+
+# Rust linting
+cargo clippy -- -D warnings
+```
+
+## Testing the App
+
+Once the app is running (`pnpm tauri dev` or from the built `.dmg`):
+
+1. **Settings** -- Click the gear icon. Enter your Deepgram API key, select an audio input device, configure a global hotkey (e.g. `CmdOrCtrl+Shift+D`), and toggle auto-paste.
+2. **Record** -- Click the large circular button to start dictation. Speak into your mic and watch the real-time transcription appear.
+3. **Notes** -- When you stop recording, a post-it note is created with the full transcript. Notes persist across app restarts (SQLite).
+4. **Global hotkey** -- Use your configured shortcut to toggle dictation from any app without switching windows.
+5. **Auto-paste** -- With auto-paste enabled, the transcribed text is automatically copied and pasted into whatever app has focus.
+6. **Note management** -- Pin notes to the top, change their color, copy text to clipboard, or delete them.
 
 ## Project Structure
 
